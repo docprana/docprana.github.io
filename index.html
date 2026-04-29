@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Аюрведа: доша-тест Пракрити</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-light: #75C3B1;
+            --primary-dark: #3A675B;
+            --bg-gradient: linear-gradient(135deg, #fefef7 0%, #f4f0e8 100%);
+            --card-bg: #ffffff;
+            --text: #2c3e2f;
+            --border: #e0d6c8;
+            --light-bg: #fefaf5;
+            --info-bg: #f2efea;
+            --prana-color: #2A5C3E;      /* цвет как на логотипе (тёмный изумруд) */
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 30px 20px;
+            color: var(--text);
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .header {
+            background: var(--primary-dark);
+            padding: 28px 32px 28px;
+            color: white;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+        .badge {
+            background: var(--primary-light);
+            color: #1e3d34;
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        .info-block {
+            background: var(--info-bg);
+            margin: 20px 32px 12px 32px;
+            padding: 24px 28px;
+            border-radius: 32px;
+            border-left: 5px solid var(--primary-dark);
+            font-size: 0.95rem;
+            line-height: 1.45;
+            color: #2c3e2f;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .info-block p {
+            margin-bottom: 12px;
+        }
+        .info-block ul {
+            margin: 12px 0 12px 24px;
+            list-style-type: disc;
+        }
+        .info-block li {
+            margin-bottom: 8px;
+        }
+        .divider-light {
+            height: 1px;
+            background: #e2d8cd;
+            margin: 16px 32px;
+        }
+        .progress-section {
+            background: white;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .progress-text {
+            font-weight: 500;
+            background: #f0e7dc;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: #e2d8cd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--primary-dark);
+            transition: width 0.2s;
+        }
+        .personal-fields {
+            background: var(--light-bg);
+            margin: 0 32px 20px 32px;
+            padding: 20px 24px;
+            border-radius: 32px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.02);
+        }
+        .personal-fields h3 {
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .field-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .field-group input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            transition: 0.2s;
+        }
+        .field-group input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(117,195,177,0.2);
+        }
+        .error-message {
+            font-size: 0.7rem;
+            color: #d97a3c;
+            margin-top: 4px;
+            display: block;
+        }
+        .questions-area {
+            padding: 0 32px 32px;
+        }
+        .question-card {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: space-between;
+        }
+        .option {
+            flex: 1;
+            min-width: 130px;
+            background: #fefaf5;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: stretch;
+        }
+        .option input {
+            display: none;
+        }
+        .option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 12px;
+            text-align: center;
+            font-weight: 500;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #4a3f32;
+            background: transparent;
+            margin: 0;
+            flex: 1;
+            word-break: break-word;
+        }
+        .option input:checked + label {
+            background: var(--primary-dark);
+            color: white;
+        }
+        .option:hover label {
+            background: #f1e5d8;
+        }
+        .send-section {
+            margin: 20px 32px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 28px 24px;
+            background: #fef9f0;
+            border-radius: 40px;
+            border-top: 3px solid var(--primary-light);
+        }
+        .consent-block {
+            width: 100%;
+            text-align: left;
+            background: #ffffffcc;
+            padding: 14px 20px;
+            border-radius: 32px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+        .consent-checkbox {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .consent-checkbox input {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: var(--primary-dark);
+        }
+        .consent-checkbox label {
+            flex: 1;
+            font-weight: 500;
+            color: #2c3e2f;
+        }
+        .consent-link {
+            color: var(--primary-dark);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+        .consent-link:hover {
+            color: #1e4a3f;
+        }
+        .send-btn {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .send-btn:hover:not(:disabled) {
+            background: #2a5348;
+            transform: translateY(-1px);
+        }
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .reminder {
+            font-size: 0.85rem;
+            color: #c0673a;
+            background: #fff0e6;
+            padding: 6px 14px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        .status-msg {
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+            text-align: center;
+        }
+        /* Стили для PRANA — в точности как на логотипе (цвет и шрифт) */
+        .prana-info {
+            text-align: center;
+            margin-top: 12px;
+            width: 100%;
+            font-family: 'Georgia', 'Times New Roman', 'Goudy Old Style', serif;
+        }
+        .prana-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--prana-color);
+            text-transform: uppercase;
+            line-height: 1.2;
+            font-family: inherit;
+        }
+        .prana-sub {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--prana-color);
+            text-transform: uppercase;
+            margin-top: 4px;
+            font-family: inherit;
+        }
+        .prana-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: 'Segoe UI', 'Georgia', serif;
+            color: var(--prana-color);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(42,92,62,0.3);
+            transition: 0.2s;
+        }
+        .prana-link:hover {
+            color: #1e4a3f;
+            border-bottom-color: var(--prana-color);
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 20px;
+            color: #9b8e7a;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 40px;
+            padding: 28px 30px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+            font-family: inherit;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .modal-content h4 {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+        }
+        .modal-content p {
+            margin-bottom: 12px;
+            line-height: 1.4;
+            font-size: 0.9rem;
+        }
+        .close-modal {
+            background: var(--primary-light);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .unanswered-highlight {
+            outline: 2px solid #d97a3c;
+            background-color: #fff7e8;
+            transition: 0.2s;
+        }
+        @media (max-width: 700px) {
+            .options { flex-direction: column; gap: 8px; }
+            .question-card { padding: 16px; }
+            .personal-fields { margin: 0 16px 20px 16px; }
+            .field-group { flex-direction: column; }
+            .info-block { margin: 16px 16px 12px 16px; padding: 18px; }
+            .send-section { margin: 16px; }
+            .prana-title { font-size: 1.4rem; }
+            .prana-sub { font-size: 0.7rem; }
+        }
+    </style>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🌿 Доша-тест Пракрити</h1>
+        <p>Определение врождённой аюрведической конституции</p>
+        <div class="badge">Ответьте на все вопросы и заполните поля</div>
+    </div>
+
+    <!-- ИНФОРМАЦИОННЫЙ БЛОК с буллитами -->
+    <div class="info-block">
+        <p><strong>📖 Информация о Пракрити и правила заполнения доша-теста</strong></p>
+        <p>Пракрити — это индивидуальная конституция человека. С Пракрити человек рождается, и она остаётся неизменной в течение всей его жизни.</p>
+        <ul>
+            <li><strong>Пракрити определяется соотношением дош:</strong> Вата, Питта и Капха.</li>
+            <li>В представленной анкете Пракрити <strong>определяется по стабильным признакам</strong>, то есть тем, которые в течение жизни человека не меняются, либо меняются очень незначительно.</li>
+            <li>Для каждого признака выберите наиболее близкий для вас вариант. <strong>Описание выбранного признака должно проявляться в течение всей вашей жизни или большей её части, а не в последнее время.</strong></li>
+            <li>Не торопитесь, постарайтесь оценить себя максимально объективно. Не поддавайтесь соблазну увидеть себя таким, каким вам хотелось бы быть.</li>
+            <li>Чтобы повысить точность определения Пракрити, предложите оценить вашу конституцию близкому человеку, хорошо знающему вас в течение длительного периода. Это поможет снизить влияние субъективного мнения.</li>
+            <li>Вне зависимости от результатов теста не следует воспринимать Пракрити как нечто патологическое. В концепции Пракрити нет оценочных понятий "плохо" или "хорошо".</li>
+            <li>Определение Пракрити с помощью доша-теста — это один из инструментов, помогающих специалисту исследовать природную конституцию человека, и использовать эти знания для составления персонализированных рекомендаций и оздоровительных программ.</li>
+        </ul>
+    </div>
+    <div class="divider-light"></div>
+
+    <div class="progress-section">
+        <span class="progress-text" id="progressLabel">Вопрос 0 из 25</span>
+        <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="personal-fields" id="personalFieldsBlock">
+        <h3>📋 Ваши данные</h3>
+        <div class="field-group">
+            <input type="text" id="lastName" placeholder="Фамилия *" autocomplete="family-name">
+            <input type="text" id="firstName" placeholder="Имя *" autocomplete="given-name">
+        </div>
+        <div class="field-group">
+            <input type="email" id="contactEmail" placeholder="E-mail *" autocomplete="email">
+            <input type="tel" id="contactPhone" placeholder="Телефон *" autocomplete="tel" maxlength="18">
+        </div>
+        <div id="emailError" class="error-message" style="display: none;">Введите корректный email (например, name@example.com)</div>
+        <div id="phoneError" class="error-message" style="display: none;">Введите 10 цифр после +7 (например, +7 912 345-67-89)</div>
+    </div>
+
+    <div class="questions-area" id="questionsContainer"></div>
+
+    <div class="send-section">
+        <!-- Блок согласия -->
+        <div class="consent-block">
+            <div class="consent-checkbox">
+                <input type="checkbox" id="consentCheckbox">
+                <label for="consentCheckbox">
+                    Я даю согласие на обработку моих персональных данных с целью передачи их специалисту. 
+                    <span class="consent-link" id="openConsentModal">Ознакомиться с условиями согласия</span>
+                </label>
+            </div>
+        </div>
+        <button id="sendResultsBtn" class="send-btn">Отправить результаты</button>
+        
+        <!-- БЛОК PRANA в стиле логотипа (шрифт Georgia, цвет #2A5C3E) -->
+        <div class="prana-info">
+            <div class="prana-title">PRANA</div>
+            <div class="prana-sub">КЛУБ СИСТЕМНОГО ОЗДОРОВЛЕНИЯ</div>
+            <a href="https://general.clubprana.ru/" target="_blank" rel="noopener noreferrer" class="prana-link">general.clubprana.ru</a>
+        </div>
+
+        <div id="reminderMessage" class="reminder" style="display: none;">⚠️ Пожалуйста, ответьте на все вопросы, заполните поля и подтвердите согласие на обработку данных</div>
+        <div id="sendStatus" class="status-msg"></div>
+    </div>
+
+    <div class="footer-note">
+        Конфиденциально. Результаты будут направлены вашему специалисту.
+    </div>
+</div>
+
+<!-- Модальное окно с текстом согласия -->
+<div id="consentModal" class="modal">
+    <div class="modal-content">
+        <h4>Согласие на обработку персональных данных</h4>
+        <p>Я, заполняя форму доша-теста на данном сайте, даю согласие на автоматизированную и неавтоматизированную обработку следующих персональных данных: фамилия, имя, адрес электронной почты, номер телефона, а также ответы на вопросы теста.</p>
+        <p>Согласие даётся в целях предоставления результатов доша-теста ИП Никифоров Дмитрий Борисович.</p>
+        <p>Я уведомлен(а), что обработка включает сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (в том числе электронно) врачу-специалисту для интерпретации результатов, обезличивание, блокирование, удаление, уничтожение персональных данных.</p>
+        <p>Настоящее согласие действует бессрочно, но может быть отозвано мной путём письменного обращения на электронную почту: dbnik@yandex.ru. Отзыв согласия не отменяет правомерность обработки, осуществлённой до его получения.</p>
+        <p>Обработка персональных данных осуществляется в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных».</p>
+        <button class="close-modal" id="closeModalBtn">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // ==================== НАСТРОЙКИ EMAILJS ====================
+    const DOCTOR_EMAIL = "dbnik@yandex.ru";
+    const EMAILJS_PUBLIC_KEY = "OoLISaAHE8SCiJNNt";
+    const EMAILJS_SERVICE_ID = "service_bks3p3k";
+    const EMAILJS_TEMPLATE_ID = "template_mva3pdt";
+    // ========================================================================
+
+    let emailjsReady = false;
+    try {
+        if (EMAILJS_PUBLIC_KEY && EMAILJS_PUBLIC_KEY !== "ВАШ_PUBLIC_KEY") {
+            emailjs.init(EMAILJS_PUBLIC_KEY);
+            emailjsReady = true;
+            console.log("✅ EmailJS инициализирован");
+        }
+    } catch(e) {
+        console.error("Ошибка инициализации EmailJS:", e);
+    }
+
+    // Вопросы (25)
+    const questions = [
+        { text: "Ваше телосложение и костная система", options: ["Тонкое, худощавое, легкая кость", "Среднее, пропорциональное", "Крупное, плотное, массивная кость"], dosha: [1,2,3] },
+        { text: "Вес и его изменения", options: ["Низкий вес, трудно набрать, легко сбросить", "Средний вес, легко регулируется", "Высокий вес, легко набрать, трудно сбросить"], dosha: [1,2,3] },
+        { text: "Плечи и грудная клетка", options: ["Узкие плечи, узкая/впалая грудь", "Средние плечи, грудь средних размеров", "Широкие плечи, широкая округлая грудь"], dosha: [1,2,3] },
+        { text: "Живот и бёдра", options: ["Плоский живот, тонкие бёдра", "Небольшой живот, бёдра средние", "Заметный живот, крупные бёдра"], dosha: [1,2,3] },
+        { text: "Шея", options: ["Тонкая, длинная, жилистая", "Средняя, пропорциональная", "Короткая, толстая, возможны складки"], dosha: [1,2,3] },
+        { text: "Лицо", options: ["Маленькое, узкое, морщинистое", "Среднее, заострённое", "Крупное, широкое, круглое"], dosha: [1,2,3] },
+        { text: "Глаза", options: ["Небольшие, сухие, подвижные", "Средние, пронзительные", "Большие, спокойные, влажные"], dosha: [1,2,3] },
+        { text: "Нос", options: ["Маленький, неровной формы", "Длинный, заострённый", "Короткий, закруглённый, крупный"], dosha: [1,2,3] },
+        { text: "Губы", options: ["Тонкие, сухие, трескаются", "Средние, мягкие, красноватые", "Крупные, гладкие, маслянистые"], dosha: [1,2,3] },
+        { text: "Зубы", options: ["Мелкие, неровные, щели", "Средние, ровные", "Крупные, ровные, белые"], dosha: [1,2,3] },
+        { text: "Кисти и стопы", options: ["Маленькие, тонкие, сухие", "Средние, розовые, тёплые", "Большие, толстые, тяжёлые"], dosha: [1,2,3] },
+        { text: "Кожа", options: ["Сухая, тонкая, шершавая", "Маслянистая, тёплая, чувствительная", "Толстая, жирная, гладкая"], dosha: [1,2,3] },
+        { text: "Волосы на голове", options: ["Сухие, тонкие, ломкие", "Прямые, средние, ранняя седина", "Густые, волнистые, жирные"], dosha: [1,2,3] },
+        { text: "Ногти", options: ["Сухие, тонкие, ломкие", "Острые, гибкие, розовые", "Толстые, прочные, маслянистые"], dosha: [1,2,3] },
+        { text: "Аппетит и пищеварение", options: ["Нерегулярный, газы, вздутие", "Сильный, быстрое пищеварение, изжога", "Стабильный, медленное пищеварение"], dosha: [1,2,3] },
+        { text: "Стул", options: ["Нерегулярный, сухой, запоры", "Регулярный, частый, жидкий", "Регулярный, обильный, нормальный"], dosha: [1,2,3] },
+        { text: "Потоотделение", options: ["Минимальное", "Обильное (даже без нагрузки)", "Умеренное (в жару или при нагрузке)"], dosha: [1,2,3] },
+        { text: "Сон", options: ["Короткий, прерывистый, бессонница", "Короткий, но здоровый", "Глубокий, продолжительный"], dosha: [1,2,3] },
+        { text: "Умственная активность", options: ["Быстрая, рассеянная, частая смена идей", "Острая, проницательная, целеустремлённая", "Медленная, глубокая, стабильная"], dosha: [1,2,3] },
+        { text: "Память", options: ["Краткосрочная (быстро забываю)", "Ясная, надолго запоминаю", "Долго запоминаю, но храню вечно"], dosha: [1,2,3] },
+        { text: "Речь", options: ["Быстрая, сбивчивая", "Острая, чёткая, убедительная", "Медленная, монотонная"], dosha: [1,2,3] },
+        { text: "Эмоции (базовые)", options: ["Беспокойство, страх, неуверенность", "Злость, раздражительность, зависть", "Спокойствие, привязанность, умиротворение"], dosha: [1,2,3] },
+        { text: "Достижение результата", options: ["Часто не довожу до конца", "Почти всегда довожу", "Всегда довожу начатое"], dosha: [1,2,3] },
+        { text: "Образ жизни", options: ["Переменчивый (переезды, смена работы)", "Целеустремлённый, занятой", "Стабильный, привычный"], dosha: [1,2,3] },
+        { text: "Отношение к финансам", options: ["Трачу по мелочам, импульсивно", "Трачу на роскошь и статус", "Сохраняю и накапливаю"], dosha: [1,2,3] }
+    ];
+
+    let answers = new Array(25).fill(null);
+    let sendCompleted = false;
+
+    const questionsContainer = document.getElementById('questionsContainer');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill = document.getElementById('progressFill');
+    const sendBtn = document.getElementById('sendResultsBtn');
+    const reminderDiv = document.getElementById('reminderMessage');
+    const sendStatus = document.getElementById('sendStatus');
+    const consentCheckbox = document.getElementById('consentCheckbox');
+    
+    const lastNameInput = document.getElementById('lastName');
+    const firstNameInput = document.getElementById('firstName');
+    const contactEmailInput = document.getElementById('contactEmail');
+    const contactPhoneInput = document.getElementById('contactPhone');
+    const emailErrorDiv = document.getElementById('emailError');
+    const phoneErrorDiv = document.getElementById('phoneError');
+
+    // Модальное окно
+    const modal = document.getElementById('consentModal');
+    const openModalLink = document.getElementById('openConsentModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    openModalLink.onclick = (e) => {
+        e.preventDefault();
+        modal.style.display = 'flex';
+    };
+    closeModalBtn.onclick = () => {
+        modal.style.display = 'none';
+    };
+    window.onclick = (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    };
+
+    function validateEmail(email) {
+        const re = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        return re.test(email);
+    }
+    function validatePhone(phone) {
+        const digits = phone.replace(/\D/g, '');
+        return digits.length === 11 && digits[0] === '7';
+    }
+    function isAllFieldsFilledAndValid() {
+        const lastNameOk = lastNameInput.value.trim() !== "";
+        const firstNameOk = firstNameInput.value.trim() !== "";
+        const emailOk = contactEmailInput.value.trim() !== "" && validateEmail(contactEmailInput.value.trim());
+        const phoneOk = contactPhoneInput.value.trim() !== "" && validatePhone(contactPhoneInput.value.trim());
+        
+        if (contactEmailInput.value.trim() !== "" && !validateEmail(contactEmailInput.value.trim()))
+            emailErrorDiv.style.display = "block";
+        else emailErrorDiv.style.display = "none";
+        
+        if (contactPhoneInput.value.trim() !== "" && !validatePhone(contactPhoneInput.value.trim()))
+            phoneErrorDiv.style.display = "block";
+        else phoneErrorDiv.style.display = "none";
+        
+        return lastNameOk && firstNameOk && emailOk && phoneOk;
+    }
+    function isAllQuestionsAnswered() {
+        return answers.every(a => a !== null);
+    }
+    function isConsentGiven() {
+        return consentCheckbox.checked;
+    }
+    function isAllValid() {
+        return isAllQuestionsAnswered() && isAllFieldsFilledAndValid() && isConsentGiven();
+    }
+
+    function updateProgress() {
+        const answeredCount = answers.filter(a => a !== null).length;
+        const percent = (answeredCount / questions.length) * 100;
+        progressFill.style.width = `${percent}%`;
+        progressLabel.innerText = `Отвечено ${answeredCount} из ${questions.length}`;
+    }
+
+    function scrollToFirstInvalid() {
+        if (!isAllFieldsFilledAndValid()) {
+            const fields = [lastNameInput, firstNameInput, contactEmailInput, contactPhoneInput];
+            for (let field of fields) {
+                let isEmpty = field.value.trim() === "";
+                let isInvalid = false;
+                if (field.id === 'contactEmail' && field.value.trim() !== "") isInvalid = !validateEmail(field.value.trim());
+                if (field.id === 'contactPhone' && field.value.trim() !== "") isInvalid = !validatePhone(field.value.trim());
+                if (isEmpty || isInvalid) {
+                    field.classList.add('error');
+                    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => field.classList.remove('error'), 2000);
+                    return;
+                }
+            }
+        }
+        if (!isConsentGiven()) {
+            consentCheckbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            consentCheckbox.style.outline = "2px solid #d97a3c";
+            setTimeout(() => { consentCheckbox.style.outline = ""; }, 2000);
+            return;
+        }
+        const index = answers.findIndex(a => a === null);
+        if (index !== -1) {
+            const cards = document.querySelectorAll('.question-card');
+            if (cards[index]) {
+                cards[index].classList.add('unanswered-highlight');
+                cards[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => cards[index].classList.remove('unanswered-highlight'), 2000);
+            }
+        }
+    }
+
+    function formatPhoneNumber(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value.length === 0) { input.value = ''; return; }
+        if (value[0] === '8') value = '7' + value.slice(1);
+        if (value.length > 11) value = value.slice(0,11);
+        let formatted = '+7';
+        if (value.length > 1) {
+            const areaCode = value.slice(1,4);
+            formatted += ' (' + areaCode;
+            if (value.length >= 4) {
+                const firstPart = value.slice(4,7);
+                formatted += ') ' + firstPart;
+                if (value.length >= 7) {
+                    const secondPart = value.slice(7,9);
+                    formatted += '-' + secondPart;
+                    if (value.length >= 9) {
+                        const thirdPart = value.slice(9,11);
+                        formatted += '-' + thirdPart;
+                    }
+                }
+            } else {
+                formatted += ')';
+            }
+        }
+        input.value = formatted;
+    }
+
+    function generateAnswersTableHTML() {
+        let tableRows = '';
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const selectedVal = answers[i];
+            let selectedText = "", doshaName = "";
+            if (selectedVal === 1) { selectedText = q.options[0]; doshaName = "Вата"; }
+            else if (selectedVal === 2) { selectedText = q.options[1]; doshaName = "Питта"; }
+            else if (selectedVal === 3) { selectedText = q.options[2]; doshaName = "Капха"; }
+            tableRows += `<tr><td style="padding: 8px; border: 1px solid #ddd;">${i+1}<td><td style="padding: 8px; border: 1px solid #ddd;">${q.text}</td><td style="padding: 8px; border: 1px solid #ddd;">${selectedText} (${doshaName})</td></tr>`;
+        }
+        return `<table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif;">
+                    <thead><tr><th style="padding: 10px; background: #f2f2f2; border: 1px solid #ddd;">№</th><th style="padding: 10px; background: #f2f2f2; border: 1px solid #ddd;">Вопрос</th><th style="padding: 10px; background: #f2f2f2; border: 1px solid #ddd;">Ответ</th></tr></thead>
+                    <tbody>${tableRows}</tbody>
+                </table>`;
+    }
+
+    function computeAndSend() {
+        if (!isAllValid()) {
+            reminderDiv.style.display = 'inline-block';
+            scrollToFirstInvalid();
+            sendStatus.innerHTML = '';
+            return;
+        }
+        reminderDiv.style.display = 'none';
+        if (!emailjsReady) {
+            sendStatus.innerHTML = '❌ Ошибка настройки отправки. Пожалуйста, сообщите врачу.';
+            return;
+        }
+        const lastName = lastNameInput.value.trim();
+        const firstName = firstNameInput.value.trim();
+        const contactEmail = contactEmailInput.value.trim();
+        const contactPhone = contactPhoneInput.value.trim();
+        const now = new Date().toLocaleString('ru-RU');
+        
+        let vata = 0, pitta = 0, kapha = 0;
+        answers.forEach(ans => {
+            if (ans === 1) vata++;
+            else if (ans === 2) pitta++;
+            else if (ans === 3) kapha++;
+        });
+        const total = vata + pitta + kapha;
+        const vataPct = (vata / total) * 100;
+        const pittaPct = (pitta / total) * 100;
+        const kaphaPct = (kapha / total) * 100;
+        
+        let dominant = "";
+        const eps = 10;
+        if (vataPct > pittaPct + eps && vataPct > kaphaPct + eps) dominant = "Вата (Ветер)";
+        else if (pittaPct > vataPct + eps && pittaPct > kaphaPct + eps) dominant = "Питта (Огонь)";
+        else if (kaphaPct > vataPct + eps && kaphaPct > pittaPct + eps) dominant = "Капха (Вода/Земля)";
+        else {
+            const sorted = [{name:'Вата', val:vataPct},{name:'Питта', val:pittaPct},{name:'Капха', val:kaphaPct}].sort((a,b)=>b.val - a.val);
+            if (sorted[0].val - sorted[1].val < eps && sorted[1].val - sorted[2].val < eps) dominant = "Тридоша (Вата-Питта-Капха)";
+            else dominant = `${sorted[0].name}-${sorted[1].name}`;
+        }
+        
+        const answersTableHTML = generateAnswersTableHTML();
+        const templateParams = {
+            to_email: DOCTOR_EMAIL,
+            last_name: lastName,
+            first_name: firstName,
+            contact_email: contactEmail,
+            contact_phone: contactPhone,
+            date: now,
+            vata_pct: vataPct.toFixed(1),
+            pitta_pct: pittaPct.toFixed(1),
+            kapha_pct: kaphaPct.toFixed(1),
+            dominant: dominant,
+            vata_raw: vata,
+            pitta_raw: pitta,
+            kapha_raw: kapha,
+            answers_list_html: answersTableHTML
+        };
+        
+        sendBtn.disabled = true;
+        sendStatus.innerHTML = '⏳ Отправка результатов...';
+        
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+            .then(() => {
+                sendStatus.innerHTML = '✅ Результаты успешно отправлены! Благодарим вас за прохождение доша-теста Пракрити.';
+                sendStatus.style.color = '#2e5a4f';
+                sendCompleted = true;
+                sendBtn.disabled = true;
+                consentCheckbox.disabled = true;
+            })
+            .catch((err) => {
+                console.error("Ошибка EmailJS:", err);
+                sendStatus.innerHTML = '❌ Ошибка отправки. Попробуйте ещё раз или сообщите врачу.';
+                sendStatus.style.color = '#b33c3c';
+                sendBtn.disabled = false;
+            });
+    }
+    
+    sendBtn.addEventListener('click', computeAndSend);
+    contactPhoneInput.addEventListener('input', function() { formatPhoneNumber(this); if (validatePhone(this.value)) phoneErrorDiv.style.display = 'none'; });
+    [lastNameInput, firstNameInput, contactEmailInput].forEach(field => {
+        field.addEventListener('input', () => {
+            field.classList.remove('error');
+            if (field.id === 'contactEmail') emailErrorDiv.style.display = 'none';
+            if (isAllValid()) reminderDiv.style.display = 'none';
+        });
+    });
+    consentCheckbox.addEventListener('change', () => {
+        if (isAllValid()) reminderDiv.style.display = 'none';
+    });
+    
+    function renderQuestions() {
+        questionsContainer.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${idx+1}. ${q.text}`;
+            card.appendChild(qText);
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            q.options.forEach((opt, optIdx) => {
+                const doshaVal = q.dosha[optIdx];
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                const radioId = `q${idx}_opt${optIdx}`;
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question${idx}`;
+                radio.value = doshaVal;
+                radio.id = radioId;
+                if (answers[idx] === doshaVal) radio.checked = true;
+                radio.addEventListener('change', () => {
+                    if (radio.checked) {
+                        answers[idx] = doshaVal;
+                        updateProgress();
+                        if (isAllValid()) reminderDiv.style.display = 'none';
+                    }
+                });
+                const label = document.createElement('label');
+                label.htmlFor = radioId;
+                label.innerText = opt;
+                optionDiv.appendChild(radio);
+                optionDiv.appendChild(label);
+                optionsDiv.appendChild(optionDiv);
+            });
+            card.appendChild(optionsDiv);
+            questionsContainer.appendChild(card);
+        });
+        updateProgress();
+    }
+    renderQuestions();
+</script>
+</body>
+</html>
